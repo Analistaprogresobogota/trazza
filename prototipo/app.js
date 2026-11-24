@@ -302,7 +302,10 @@ function calcAverias() {
 const OPC_INSUMOS = (incluir = "") => D().maestro.filter(m => m.activo !== false || m.codigo === String(incluir))
   .sort((a, b) => (a.tipo === "PT") - (b.tipo === "PT")).map(m => [m.codigo, `${m.tipo === "PT" ? "[PT] " : ""}${m.codigo} - ${m.descripcion}`]);
 const OPC_PROVEEDORES = (incluir = "") => D().proveedores.filter(p => p.activo !== false || U(p.nombre) === U(incluir)).map(p => [p.nombre, p.nombre]);
-const opciones = (lista, valor, vacio) => (vacio ? `<option value="">${vacio}</option>` : "") + lista.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(valor) ? "selected" : ""}>${esc(t)}</option>`).join("");
+/* Si el valor guardado ya no está en la lista (ej. proveedor "SALDO INICIAL"), se agrega para que editar no lo borre */
+const opciones = (lista, valor, vacio) => (vacio ? `<option value="">${vacio}</option>` : "")
+  + (valor != null && valor !== "" && !lista.some(([v]) => String(v) === String(valor)) ? `<option value="${esc(valor)}" selected>${esc(valor)}</option>` : "")
+  + lista.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(valor) ? "selected" : ""}>${esc(t)}</option>`).join("");
 const campoFecha = id => `<div class="campo"><label>Fecha y hora</label><div class="campo-fijo" id="${id}" data-reloj title="La fecha y la hora las pone el sistema">${relojTxt()}</div><span class="ayuda">🔒 Automática del sistema · no se puede modificar</span></div>`;
 
 /* =====================================================================
